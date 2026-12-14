@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Gastos de Operaciones — Shopping Center</title>
+<style>
+  :root{
+    --sc-purple:#7B2A83;
+    --sc-purple-dark:#5e2064;
+    --sc-purple-light:#f3e8f5;
+    --bg:#f5f4f7;
+    --card:#ffffff;
+    --text:#2b2530;
+    --text-muted:#766f7d;
+    --border:#e4dfe8;
+    --danger:#c0392b;
+    --success:#1f8a4c;
+    --radius:12px;
+    --shadow:0 2px 10px rgba(60,20,70,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;
+    background-color:var(--bg);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%237B2A83' stroke-width='6' stroke-opacity='0.06'%3E%3Cpath d='M-20 30 C 40 0, 80 60, 140 30 S 240 0, 300 30'/%3E%3Cpath d='M-20 80 C 40 50, 80 110, 140 80 S 240 50, 300 80'/%3E%3Cpath d='M-20 130 C 40 100, 80 160, 140 130 S 240 100, 300 130'/%3E%3Cpath d='M-20 180 C 40 150, 80 210, 140 180 S 240 150, 300 180'/%3E%3Cpath d='M-20 230 C 40 200, 80 260, 140 230 S 240 200, 300 230'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat:repeat;
+    background-size:240px 240px;
+    background-attachment:fixed;
+    color:var(--text);
+    padding-bottom:60px;
+  }
+  header{
+    background-color:#fbf7fc;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%237B2A83' stroke-width='6' stroke-opacity='0.1'%3E%3Cpath d='M-20 30 C 40 0, 80 60, 140 30 S 240 0, 300 30'/%3E%3Cpath d='M-20 80 C 40 50, 80 110, 140 80 S 240 50, 300 80'/%3E%3Cpath d='M-20 130 C 40 100, 80 160, 140 130 S 240 100, 300 130'/%3E%3Cpath d='M-20 180 C 40 150, 80 210, 140 180 S 240 150, 300 180'/%3E%3Cpath d='M-20 230 C 40 200, 80 260, 140 230 S 240 200, 300 230'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat:repeat;
+    background-size:240px 240px;
+    color:var(--sc-purple-dark);
+    padding:24px 20px 0;
+    text-align:center;
+    border-bottom:4px solid var(--sc-purple);
+  }
+  header img.logo{
+    max-width:220px;
+    width:60%;
+    height:auto;
+    margin-bottom:10px;
+  }
+  header h1{margin:4px 0 14px;font-size:1.3rem;color:var(--sc-purple-dark);}
+  .logo-badge{
+    display:inline-block;
+    background:var(--sc-purple);
+    color:#fff;
+    border:none;
+    padding:5px 16px;
+    border-radius:20px 20px 0 0;
+    font-size:.75rem;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  main{max-width:1000px;margin:20px auto 0;padding:0 16px;}
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:0 4px 18px rgba(90,30,100,0.12);
+    padding:20px;
+    margin-bottom:20px;
+    border:1px solid var(--border);
+  }
+  .card h2{
+    margin:0 0 16px;
+    font-size:1.05rem;
+    color:var(--sc-purple-dark);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .edit-banner{
+    display:none;
+    background:#fff7e0;
+    border:1px solid #f0d98c;
+    color:#8a6d00;
+    padding:8px 12px;
+    border-radius:8px;
+    font-size:.85rem;
+    margin-bottom:14px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .edit-banner.active{display:flex;}
+  .edit-banner button{
+    background:none;border:none;color:#8a6d00;text-decoration:underline;cursor:pointer;font-size:.85rem;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:14px;
+  }
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field.full{grid-column:1/-1;}
+  label{font-size:.8rem;font-weight:600;color:var(--text-muted);}
+  input,select,textarea{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:9px 10px;
+    font-size:.92rem;
+    font-family:inherit;
+    background:#fdfcfe;
+    color:var(--text);
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--sc-purple);
+    box-shadow:0 0 0 3px var(--sc-purple-light);
+  }
+  textarea{resize:vertical;min-height:60px;}
+  .actions-row{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    font-size:.9rem;
+    font-weight:600;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--sc-purple);color:#fff;}
+  .btn-primary:hover{background:var(--sc-purple-dark);}
+  .btn-secondary{background:#eee6f0;color:var(--sc-purple-dark);}
+  .btn-secondary:hover{background:#e0d2e4;}
+  .btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+  .btn-danger{background:#fbe9e7;color:var(--danger);}
+  .btn-danger:hover{background:#f6d5d0;}
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .stat{
+    background:var(--sc-purple-light);
+    border-radius:10px;
+    padding:14px;
+    text-align:center;
+  }
+  .stat .num{font-size:1.5rem;font-weight:700;color:var(--sc-purple-dark);}
+  .stat .lbl{font-size:.75rem;color:var(--text-muted);margin-top:2px;}
+  .filters{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .filters-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--border);}
+  th{background:var(--sc-purple-light);color:var(--sc-purple-dark);font-size:.75rem;text-transform:uppercase;letter-spacing:.3px;}
+  tr:hover td{background:#faf7fb;}
+  .badge{
+    display:inline-block;
+    padding:2px 9px;
+    border-radius:20px;
+    font-size:.72rem;
+    font-weight:600;
+    background:var(--sc-purple-light);
+    color:var(--sc-purple-dark);
+  }
+  .row-actions{display:flex;gap:6px;}
+  .row-actions button{padding:5px 9px;font-size:.75rem;}
+  .empty-msg{text-align:center;color:var(--text-muted);padding:24px;font-size:.9rem;}
+  .monto{font-weight:700;color:var(--sc-purple-dark);}
+  .sync-badge{
+    font-size:.72rem;
+    padding:3px 10px;
+    border-radius:20px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .sync-ok{background:#e6f6ec;color:var(--success);}
+  .sync-pending{background:#fdf0dc;color:#a56a00;}
+  .tab-nav{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    background:#eee6f0;
+    color:var(--sc-purple-dark);
+    padding:10px 20px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:.9rem;
+  }
+  .tab-btn.active{background:var(--sc-purple);color:#fff;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .resumen-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px;
+    margin-top:16px;
+  }
+  .resumen-box{
+    background:var(--sc-purple-light);
+    border-radius:10px;
+    padding:14px 16px;
+  }
+  .resumen-box h3{margin:0 0 8px;font-size:.85rem;color:var(--sc-purple-dark);}
+  .resumen-box ul{list-style:none;margin:0;padding:0;font-size:.85rem;}
+  .resumen-box li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);}
+  .resumen-box li:last-child{border-bottom:none;}
+  @media print{
+    header,.card:not(.print-area) button,.filters,.filters-actions,.actions-row,.edit-banner,#pinCard,#unlockBar,.tab-nav{display:none !important;}
+    .tab-content{display:block !important;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="LOGO_BASE64_SIN_CAMBIOS" alt="Shopping Center">
+  <h1>Control de Gastos de Operaciones</h1>
+</header>
+
+<main>
+
+  <datalist id="listaProveedoresGasto"></datalist>
+  <datalist id="listaCategoriasGasto"></datalist>
+
+  <section class="card" id="vistaAprobacion" style="display:none;">
+    <h2>✅ Aprobación de gasto / compra</h2>
+    <div id="detalleAprobacionGasto"></div>
+  </section>
+
+  <div id="contenidoNormal">
+
+  <div id="tabGastos">
+
+  <section class="card">
+    <h2>📝 Registrar pedido</h2>
+    <div class="edit-banner" id="editBannerGasto">
+      <span>✏️ Editando un gasto existente. Al guardar se actualizará.</span>
+      <button onclick="cancelarEdicionGasto()">Cancelar edición</button>
+    </div>
+    <form id="formGasto">
+      <div class="grid">
+        <div class="field">
+          <label for="fechaGasto">Fecha</label>
+          <input type="date" id="fechaGasto" required>
+        </div>
+        <div class="field">
+          <label for="proveedorGasto">Proveedor / Empresa</label>
+          <input type="text" id="proveedorGasto" placeholder="Nombre del proveedor o empresa" list="listaProveedoresGasto" required>
+        </div>
+        <div class="field">
+          <label for="categoriaGasto">Categoría</label>
+          <input type="text" id="categoriaGasto" list="listaCategoriasGasto" placeholder="Escribe la categoría" required>
+        </div>
+        <div class="field">
+          <label for="metodoPagoGasto">Método de pago</label>
+          <select id="metodoPagoGasto" required>
+            <option value="">Seleccione…</option>
+            <option>Efectivo</option>
+            <option>ACH</option>
+            <option>Cheque</option>
+            <option>Tarjeta</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="montoGasto">Monto (USD)</label>
+          <input type="number" id="montoGasto" step="0.01" min="0" placeholder="0.00" required>
+        </div>
+        <div class="field">
+          <label for="comprobanteGasto">N° de factura / comprobante</label>
+          <input type="text" id="comprobanteGasto" placeholder="Opcional">
+        </div>
+        <div class="field">
+          <label for="registradoPorGasto">Registrado por</label>
+          <select id="registradoPorGasto" required>
+            <option value="">Seleccione…</option>
+            <option>Ericka Villareal</option>
+            <option>Kenneth Torres</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="cotizacionGasto">Cotización (foto o PDF)</label>
+          <input type="file" id="cotizacionGasto" accept="image/*,application/pdf">
+          <small style="color:var(--text-muted);font-size:.72rem;">Opcional, pero se recomienda adjuntarla: el aprobador la verá en la pantalla de aprobación antes de decidir. Máx. 5 MB.</small>
+          <div id="estadoCotizacionGasto" style="font-size:.8rem;color:var(--text-muted);margin-top:4px;"></div>
+        </div>
+        <div class="field full">
+          <label for="conceptoGasto">Concepto / descripción</label>
+          <textarea id="conceptoGasto" placeholder="Detalle del gasto o pago..." required></textarea>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn-primary" id="btnGuardarGasto">Guardar pedido</button>
+        <button type="button" class="btn-secondary" onclick="limpiarFormularioGasto()">Limpiar formulario</button>
+      </div>
+    </form>
+    <div id="resultadoRegistroGasto"></div>
+  </section>
+
+  <section class="card">
+    <h2>📋 Gastos registrados hoy</h2>
+    <p style="font-size:.85rem;color:var(--text-muted);margin:0 0 14px;">Aquí puedes editar un gasto ya guardado hoy.</p>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>N° Registro</th>
+            <th>Fecha</th>
+            <th>Proveedor</th>
+            <th>Categoría</th>
+            <th>Concepto</th>
+            <th>Método pago</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Cotización</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBodyGastoPublico"></tbody>
+      </table>
+      <div class="empty-msg" id="emptyMsgGastoPublico" style="display:none;">Aún no hay gastos registrados hoy.</div>
+    </div>
+  </section>
+
+  </div>
+
+  <div id="panelAutorizado">
+
+  <div id="tabGastosAuth">
+
+  <section class="card print-area">
+    <h2>💰 Gastos de Operaciones <span id="syncBadgeGasto" class="sync-badge sync-ok">● Sincronizado</span></h2>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statRegistrosGasto">0</div><div class="lbl">Registros</div></div>
+      <div class="stat"><div class="num" id="statMontoGasto">$0.00</div><div class="lbl">Monto total</div></div>
+      <div class="stat"><div class="num" id="statProveedoresGasto">0</div><div class="lbl">Proveedores distintos</div></div>
+      <div class="stat"><div class="num" id="statCategoriasGasto">0</div><div class="lbl">Categorías distintas</div></div>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label>Buscar por fecha</label>
+        <input type="date" id="filtroFechaGasto">
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <input type="text" id="filtroCategoriaGasto" list="listaCategoriasGasto" placeholder="Todas">
+      </div>
+      <div class="field">
+        <label>Proveedor</label>
+        <input type="text" id="filtroProveedorGasto" placeholder="Buscar proveedor...">
+      </div>
+      <div class="field">
+        <label>Buscar texto</label>
+        <input type="text" id="filtroTextoGasto" placeholder="Concepto...">
+      </div>
+    </div>
+    <div class="filters-actions">
+      <button class="btn-ghost" onclick="verHoyGastos()">Ver hoy</button>
+      <button class="btn-ghost" onclick="verTodosGastos()">Ver todos</button>
+      <button class="btn-primary" onclick="exportarPDFDiaGastos()">📄 Exportar PDF del día</button>
+      <button class="btn-ghost" onclick="limpiarFiltrosGastos()">Limpiar filtros</button>
+      <button class="btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>N° Registro</th>
+            <th>Fecha</th>
+            <th>Proveedor</th>
+            <th>Categoría</th>
+            <th>Concepto</th>
+            <th>Método pago</th>
+            <th>Comprobante</th>
+            <th>Registrado por</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Cotización</th>
+            <th>Respondido por</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaBodyGasto"></tbody>
+      </table>
+      <div class="empty-msg" id="emptyMsgGasto" style="display:none;">No hay gastos para este filtro.</div>
+    </div>
+  </section>
+
+  <section class="card print-area">
+    <h2>📊 Informe mensual de gastos</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="mesInforme">Mes a consultar</label>
+        <input type="month" id="mesInforme">
+      </div>
+    </div>
+    <div class="actions-row">
+      <button type="button" class="btn-primary" onclick="generarInformeMensual()">Generar informe</button>
+      <button type="button" class="btn-secondary" onclick="exportarInformeMensualPDF()">📄 Exportar PDF del mes</button>
+    </div>
+    <div id="resultadoInformeMensual"></div>
+  </section>
+
+  </div>
+
+  </div>
+
+  </div>
+
+</main>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN
+   Coloca aquí la URL de tu Google Apps Script Web App
+   (el mismo patrón usado en los demás sistemas de bodega).
+   Mientras esté vacío, el sistema funciona 100% con
+   localStorage como respaldo local.
+
+   IMPORTANTE (cotización adjunta): para que el archivo de la
+   cotización quede guardado y el link que aparece en
+   "cotizacionUrl" funcione, el backend (CodigoGastos.gs) debe:
+     1) Si el POST con accion:'guardarGasto' trae
+        "cotizacionArchivo" (base64 + nombre + tipo), decodificarlo,
+        subirlo a una carpeta de Drive y compartirlo como
+        "cualquiera con el link puede ver".
+     2) Guardar la URL resultante en una columna nueva
+        (ej. "cotizacionUrl") de la fila de ese gasto, junto con
+        "cotizacionNombre" y "cotizacionTipo".
+     3) Al responder el doGet, incluir esas tres columnas en cada
+        fila devuelta, igual que las demás (estado, respondidoPor, etc).
+   Esta página ya está lista para mostrarlo en cuanto esas
+   columnas lleguen desde el Sheet.
+========================================================= */
+// URL del backend EXCLUSIVO de Gastos de Operaciones (hoja y script aparte).
+// Pega aquí la URL /exec que te da Google al implementar CodigoGastos.gs.
+const APPS_SCRIPT_URL_GASTOS = "https://script.google.com/macros/s/AKfycbz7yu8S55HHjs5vZuvJJ-7P8dsEU1eiN9Bloj8ci0xZMRpXFJbwdMAj6fmGkef0ncFq/exec";
+
+function uuid(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c=>{
+    const r = Math.random()*16|0, v = c==='x'?r:(r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+
+function hoyISO(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const dia = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dia}`;
+}
+
+function formatFecha(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+const STORAGE_KEY_GASTOS = "sc_gastos_operaciones_registros";
+let registrosGastos = JSON.parse(localStorage.getItem(STORAGE_KEY_GASTOS) || "[]");
+let editandoGastoId = null;
+let filtroFechaGastoActiva = null;
+
+/* ---- Selección de archivo de cotización (antes de guardar el pedido) ---- */
+let cotizacionSeleccionadaBase64 = null;
+let cotizacionSeleccionadaNombre = null;
+let cotizacionSeleccionadaTipo = null;
+
+const MAX_COTIZACION_BYTES = 5 * 1024 * 1024; // 5 MB
+
+function leerArchivoComoBase64(file){
+  return new Promise((resolve, reject)=>{
+    const lector = new FileReader();
+    lector.onload = () => {
+      // El resultado viene como "data:<mime>;base64,<DATOS>"; solo
+      // necesitamos la parte de <DATOS> para mandarla al backend.
+      const base64 = String(lector.result).split(',')[1] || '';
+      resolve(base64);
+    };
+    lector.onerror = reject;
+    lector.readAsDataURL(file);
+  });
+}
+
+document.getElementById('cotizacionGasto').addEventListener('change', async function(e){
+  const file = e.target.files && e.target.files[0];
+  const estadoDiv = document.getElementById('estadoCotizacionGasto');
+  cotizacionSeleccionadaBase64 = null;
+  cotizacionSeleccionadaNombre = null;
+  cotizacionSeleccionadaTipo = null;
+
+  if(!file){
+    estadoDiv.textContent = '';
+    return;
+  }
+  if(file.size > MAX_COTIZACION_BYTES){
+    estadoDiv.style.color = 'var(--danger)';
+    estadoDiv.textContent = '⚠️ El archivo pesa más de 5 MB. Elige una foto o PDF más liviano.';
+    e.target.value = '';
+    return;
+  }
+  try{
+    estadoDiv.style.color = 'var(--text-muted)';
+    estadoDiv.textContent = 'Procesando archivo...';
+    cotizacionSeleccionadaBase64 = await leerArchivoComoBase64(file);
+    cotizacionSeleccionadaNombre = file.name;
+    cotizacionSeleccionadaTipo = file.type || 'application/octet-stream';
+    estadoDiv.textContent = '📎 Listo para adjuntar: ' + file.name;
+  } catch(err){
+    estadoDiv.style.color = 'var(--danger)';
+    estadoDiv.textContent = 'No se pudo leer el archivo. Intenta de nuevo.';
+  }
+});
+
+function limpiarSeleccionCotizacion(){
+  cotizacionSeleccionadaBase64 = null;
+  cotizacionSeleccionadaNombre = null;
+  cotizacionSeleccionadaTipo = null;
+  const input = document.getElementById('cotizacionGasto');
+  if(input) input.value = '';
+  const estadoDiv = document.getElementById('estadoCotizacionGasto');
+  if(estadoDiv) estadoDiv.textContent = '';
+}
+
+function actualizarListaProveedoresGasto(){
+  const dl = document.getElementById('listaProveedoresGasto');
+  if(!dl) return;
+  const nombres = new Set();
+  registrosGastos.forEach(r=>{ if(r.proveedor) nombres.add(r.proveedor.trim()); });
+  dl.innerHTML = Array.from(nombres).sort((a,b)=>a.localeCompare(b,'es'))
+    .map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
+}
+
+function actualizarListaCategoriasGasto(){
+  const dl = document.getElementById('listaCategoriasGasto');
+  if(!dl) return;
+  const categorias = new Set();
+  registrosGastos.forEach(r=>{ if(r.categoria) categorias.add(r.categoria.trim()); });
+  dl.innerHTML = Array.from(categorias).sort((a,b)=>a.localeCompare(b,'es'))
+    .map(c=>`<option value="${escapeHtml(c)}"></option>`).join('');
+}
+
+function guardarLocalGastos(){
+  localStorage.setItem(STORAGE_KEY_GASTOS, JSON.stringify(registrosGastos));
+}
+
+function generarConsecutivoGasto(fecha){
+  const usados = registrosGastos
+    .filter(r => r.fecha === fecha)
+    .map(r => {
+      const m = String(r.codigo || '').match(/-(\d{3})$/);
+      return m ? parseInt(m[1],10) : 0;
+    });
+  const siguiente = Math.max(0, ...usados) + 1;
+  return `GTO-${fecha.replace(/-/g,'')}-${String(siguiente).padStart(3,'0')}`;
+}
+
+function codigoRegistroGasto(r){
+  return r.codigo || `GTO-${String(r.fecha||'').replace(/-/g,'')}-${String(r.id||'').slice(-3).padStart(3,'0')}`;
+}
+
+function badgeEstadoGasto(estado){
+  const colores = {
+    'Pendiente': 'background:#fdf0dc;color:#a56a00;',
+    'Aprobado': 'background:#e6f6ec;color:#1f8a4c;',
+    'Rechazado': 'background:#fbe9e7;color:#c0392b;'
+  };
+  const e = estado || 'Pendiente';
+  return `<span class="badge" style="${colores[e] || ''}">${escapeHtml(e)}</span>`;
+}
+
+function celdaCotizacionGasto(r){
+  if(r.cotizacionUrl){
+    return '<a href="' + escapeHtml(r.cotizacionUrl) + '" target="_blank" rel="noopener">📎 Ver</a>';
+  }
+  if(r.cotizacionEstado === 'Subiendo'){
+    return '⏳ subiendo';
+  }
+  return '—';
+}
+
+document.getElementById('fechaGasto').value = hoyISO();
+
+document.getElementById('formGasto').addEventListener('submit', async function(e){
+  e.preventDefault();
+
+  const fechaRegistro = document.getElementById('fechaGasto').value;
+  const existente = editandoGastoId ? registrosGastos.find(r=>r.id===editandoGastoId) : null;
+
+  // Si se eligió un archivo nuevo en este guardado, se adjunta; si no,
+  // se conserva la cotización que ya tuviera el registro (al editar).
+  const hayArchivoNuevo = !!cotizacionSeleccionadaBase64;
+
+  const registro = {
+    id: editandoGastoId || uuid(),
+    codigo: existente?.codigo || generarConsecutivoGasto(fechaRegistro),
+    fecha: fechaRegistro,
+    proveedor: document.getElementById('proveedorGasto').value.trim(),
+    categoria: document.getElementById('categoriaGasto').value,
+    metodoPago: document.getElementById('metodoPagoGasto').value,
+    monto: parseFloat(document.getElementById('montoGasto').value) || 0,
+    comprobante: document.getElementById('comprobanteGasto').value.trim(),
+    registradoPor: document.getElementById('registradoPorGasto').value,
+    concepto: document.getElementById('conceptoGasto').value.trim(),
+    estado: existente?.estado || 'Pendiente',
+    respondidoPor: existente?.respondidoPor || '',
+    comentarioRespuesta: existente?.comentarioRespuesta || '',
+    fechaRespuesta: existente?.fechaRespuesta || '',
+    cotizacionNombre: hayArchivoNuevo ? cotizacionSeleccionadaNombre : (existente?.cotizacionNombre || ''),
+    cotizacionTipo: hayArchivoNuevo ? cotizacionSeleccionadaTipo : (existente?.cotizacionTipo || ''),
+    cotizacionUrl: hayArchivoNuevo ? '' : (existente?.cotizacionUrl || ''),
+    cotizacionEstado: hayArchivoNuevo ? 'Subiendo' : (existente?.cotizacionEstado || (existente?.cotizacionUrl ? 'Lista' : '')),
+    timestamp: existente?.timestamp || new Date().toISOString()
+  };
+
+  if(editandoGastoId){
+    const idx = registrosGastos.findIndex(r=>r.id===editandoGastoId);
+    if(idx>-1) registrosGastos[idx] = registro;
+  } else {
+    registrosGastos.unshift(registro);
+  }
+
+  guardarLocalGastos();
+  enviarGastoAlSheet(registro, hayArchivoNuevo ? {
+    base64: cotizacionSeleccionadaBase64,
+    nombre: cotizacionSeleccionadaNombre,
+    tipo: cotizacionSeleccionadaTipo
+  } : null);
+
+  if(!existente){
+    mostrarResultadoRegistroGasto(registro);
+  } else {
+    document.getElementById('resultadoRegistroGasto').innerHTML = '';
+  }
+
+  cancelarEdicionGasto();
+  limpiarFormularioGasto();
+  renderTablaGastos();
+});
+
+function limpiarFormularioGasto(){
+  document.getElementById('formGasto').reset();
+  document.getElementById('fechaGasto').value = hoyISO();
+  limpiarSeleccionCotizacion();
+}
+
+function cancelarEdicionGasto(){
+  editandoGastoId = null;
+  document.getElementById('editBannerGasto').classList.remove('active');
+  document.getElementById('btnGuardarGasto').textContent = 'Guardar pedido';
+}
+
+function editarRegistroGasto(id){
+  const r = registrosGastos.find(x=>x.id===id);
+  if(!r) return;
+  editandoGastoId = id;
+  document.getElementById('fechaGasto').value = r.fecha;
+  document.getElementById('proveedorGasto').value = r.proveedor;
+  document.getElementById('categoriaGasto').value = r.categoria;
+  document.getElementById('metodoPagoGasto').value = r.metodoPago;
+  document.getElementById('montoGasto').value = r.monto || '';
+  document.getElementById('comprobanteGasto').value = r.comprobante || '';
+  document.getElementById('registradoPorGasto').value = r.registradoPor || '';
+  document.getElementById('conceptoGasto').value = r.concepto;
+
+  limpiarSeleccionCotizacion();
+  const estadoDiv = document.getElementById('estadoCotizacionGasto');
+  if(estadoDiv){
+    if(r.cotizacionUrl){
+      estadoDiv.style.color = 'var(--text-muted)';
+      estadoDiv.innerHTML = '📎 Ya tiene cotización adjunta (<a href="' + escapeHtml(r.cotizacionUrl) + '" target="_blank" rel="noopener">verla</a>). Elige un archivo solo si quieres reemplazarla.';
+    } else if(r.cotizacionEstado === 'Subiendo'){
+      estadoDiv.style.color = 'var(--text-muted)';
+      estadoDiv.textContent = '⏳ La cotización todavía se está subiendo, en unos segundos aparecerá el link.';
+    } else {
+      estadoDiv.textContent = '';
+    }
+  }
+
+  document.getElementById('editBannerGasto').classList.add('active');
+  document.getElementById('btnGuardarGasto').textContent = 'Actualizar pedido';
+  document.getElementById('resultadoRegistroGasto').innerHTML = '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function eliminarRegistroGasto(id){
+  if(!confirm('¿Eliminar este gasto? Esta acción no se puede deshacer.')) return;
+  registrosGastos = registrosGastos.filter(r=>r.id!==id);
+  guardarLocalGastos();
+  eliminarGastoDelSheet(id);
+  renderTablaGastos();
+}
+
+function verHoyGastos(){
+  filtroFechaGastoActiva = hoyISO();
+  document.getElementById('filtroFechaGasto').value = filtroFechaGastoActiva;
+  renderTablaGastos();
+}
+function verTodosGastos(){
+  filtroFechaGastoActiva = null;
+  document.getElementById('filtroFechaGasto').value = '';
+  renderTablaGastos();
+}
+function limpiarFiltrosGastos(){
+  filtroFechaGastoActiva = null;
+  document.getElementById('filtroFechaGasto').value = '';
+  document.getElementById('filtroCategoriaGasto').value = '';
+  document.getElementById('filtroProveedorGasto').value = '';
+  document.getElementById('filtroTextoGasto').value = '';
+  renderTablaGastos();
+}
+
+['filtroFechaGasto','filtroCategoriaGasto','filtroProveedorGasto','filtroTextoGasto'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', ()=>{
+    filtroFechaGastoActiva = document.getElementById('filtroFechaGasto').value || null;
+    renderTablaGastos();
+  });
+});
+
+function obtenerFiltradosGastos(){
+  const fCategoria = document.getElementById('filtroCategoriaGasto').value;
+  const fProveedor = document.getElementById('filtroProveedorGasto').value.toLowerCase();
+  const fTexto = document.getElementById('filtroTextoGasto').value.toLowerCase();
+
+  return registrosGastos.filter(r=>{
+    if(filtroFechaGastoActiva && r.fecha !== filtroFechaGastoActiva) return false;
+    if(fCategoria && r.categoria.toLowerCase() !== fCategoria.toLowerCase()) return false;
+    if(fProveedor && !r.proveedor.toLowerCase().includes(fProveedor)) return false;
+    if(fTexto){
+      const blob = (r.concepto||'').toLowerCase();
+      if(!blob.includes(fTexto)) return false;
+    }
+    return true;
+  });
+}
+
+function renderTablaGastoPublico(){
+  const tbody = document.getElementById('tablaBodyGastoPublico');
+  const emptyMsg = document.getElementById('emptyMsgGastoPublico');
+  if(!tbody) return;
+  tbody.innerHTML = '';
+
+  const registrosHoy = registrosGastos.filter(r => r.fecha === hoyISO());
+
+  if(registrosHoy.length === 0){
+    emptyMsg.style.display = 'block';
+  } else {
+    emptyMsg.style.display = 'none';
+    registrosHoy.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(codigoRegistroGasto(r))}</td>
+        <td>${formatFecha(r.fecha)}</td>
+        <td>${escapeHtml(r.proveedor)}</td>
+        <td><span class="badge">${escapeHtml(r.categoria)}</span></td>
+        <td>${escapeHtml(r.concepto) || '—'}</td>
+        <td>${escapeHtml(r.metodoPago)}</td>
+        <td class="monto">$${(r.monto||0).toFixed(2)}</td>
+        <td>${badgeEstadoGasto(r.estado)}</td>
+        <td>${celdaCotizacionGasto(r)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-secondary" onclick="editarRegistroGasto('${r.id}')">✏️ Editar</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+function renderTablaGastos(){
+  renderTablaGastoPublico();
+  const lista = obtenerFiltradosGastos();
+  const tbody = document.getElementById('tablaBodyGasto');
+  const emptyMsg = document.getElementById('emptyMsgGasto');
+  if(!tbody) return;
+  tbody.innerHTML = '';
+
+  if(lista.length === 0){
+    emptyMsg.style.display = 'block';
+  } else {
+    emptyMsg.style.display = 'none';
+    lista.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${escapeHtml(codigoRegistroGasto(r))}</td>
+        <td>${formatFecha(r.fecha)}</td>
+        <td>${escapeHtml(r.proveedor)}</td>
+        <td><span class="badge">${escapeHtml(r.categoria)}</span></td>
+        <td>${escapeHtml(r.concepto) || '—'}</td>
+        <td>${escapeHtml(r.metodoPago)}</td>
+        <td>${escapeHtml(r.comprobante) || '—'}</td>
+        <td>${escapeHtml(r.registradoPor) || '—'}</td>
+        <td class="monto">$${(r.monto||0).toFixed(2)}</td>
+        <td>${badgeEstadoGasto(r.estado)}</td>
+        <td>${celdaCotizacionGasto(r)}</td>
+        <td>${escapeHtml(r.respondidoPor) || '—'}</td>
+        <td>
+          <div class="row-actions">
+            <button class="btn-secondary" onclick="editarRegistroGasto('${r.id}')">✏️</button>
+            <button class="btn-danger" onclick="eliminarRegistroGasto('${r.id}')">🗑️</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('statRegistrosGasto').textContent = lista.length;
+  document.getElementById('statMontoGasto').textContent = '$' + lista.reduce((s,r)=>s+(r.monto||0),0).toFixed(2);
+  document.getElementById('statProveedoresGasto').textContent = new Set(lista.map(r=>r.proveedor.toLowerCase())).size;
+  document.getElementById('statCategoriasGasto').textContent = new Set(lista.map(r=>r.categoria)).size;
+
+  actualizarListaProveedoresGasto();
+  actualizarListaCategoriasGasto();
+}
+
+function exportarPDFDiaGastos(){
+  const fecha = hoyISO();
+  const lista = registrosGastos.filter(r => r.fecha === fecha);
+  if(lista.length === 0){
+    alert('No hay gastos del día para exportar.');
+    return;
+  }
+
+  const total = lista.reduce((s,r)=>s+(Number(r.monto)||0),0);
+  const filas = lista.map(r=>`
+    <tr>
+      <td>${escapeHtml(codigoRegistroGasto(r))}</td>
+      <td>${formatFecha(r.fecha)}</td>
+      <td>${escapeHtml(r.proveedor)}</td>
+      <td>${escapeHtml(r.categoria)}</td>
+      <td>${escapeHtml(r.concepto) || '—'}</td>
+      <td>${escapeHtml(r.metodoPago)}</td>
+      <td>${escapeHtml(r.estado)}</td>
+      <td style="text-align:right;">$${(Number(r.monto)||0).toFixed(2)}</td>
+    </tr>`).join('');
+
+  const ventana = window.open('', '_blank');
+  if(!ventana){
+    alert('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para exportar el PDF.');
+    return;
+  }
+  ventana.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Gastos ${fecha}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:24px;color:#2b2530}h1{color:#5e2064;margin-bottom:4px}p{margin-top:0;color:#666}
+    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:18px}th,td{border:1px solid #ddd;padding:6px;vertical-align:top}th{background:#f3e8f5;color:#5e2064;text-align:left}
+    .resumen{margin-top:16px;font-weight:bold;text-align:right}@page{size:landscape;margin:12mm}
+  </style></head><body>
+  <h1>Shopping Center — Control de Gastos de Operaciones</h1>
+  <p>Reporte diario: ${formatFecha(fecha)}</p>
+  <table><thead><tr><th>N° Registro</th><th>Fecha</th><th>Proveedor</th><th>Categoría</th><th>Concepto</th><th>Método pago</th><th>Estado</th><th>Monto</th></tr></thead><tbody>${filas}</tbody></table>
+  <div class="resumen">Registros: ${lista.length} &nbsp; | &nbsp; Monto total: $${total.toFixed(2)}</div>
+  <script>window.onload=()=>{window.print();};<\/script></body></html>`);
+  ventana.document.close();
+}
+
+function mesActualISO(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+document.getElementById('mesInforme').value = mesActualISO();
+
+function calcularInformeMensual(mes){
+  const lista = registrosGastos.filter(r => (r.fecha||'').slice(0,7) === mes);
+  const totalGeneral = lista.reduce((s,r)=>s+(Number(r.monto)||0),0);
+
+  const porCategoria = {};
+  const porProveedor = {};
+  lista.forEach(r=>{
+    const cat = r.categoria || 'Sin categoría';
+    const prov = r.proveedor || 'Sin proveedor';
+    porCategoria[cat] = (porCategoria[cat]||0) + (Number(r.monto)||0);
+    porProveedor[prov] = (porProveedor[prov]||0) + (Number(r.monto)||0);
+  });
+
+  return {mes, lista, totalGeneral, porCategoria, porProveedor};
+}
+
+function generarInformeMensual(){
+  const mes = document.getElementById('mesInforme').value || mesActualISO();
+  const informe = calcularInformeMensual(mes);
+  const cont = document.getElementById('resultadoInformeMensual');
+
+  if(informe.lista.length === 0){
+    cont.innerHTML = `<p class="empty-msg">No hay gastos registrados para ese mes.</p>`;
+    return;
+  }
+
+  const filasCategoria = Object.entries(informe.porCategoria)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([cat,monto])=>`<li><span>${escapeHtml(cat)}</span><span class="monto">$${monto.toFixed(2)}</span></li>`).join('');
+
+  const filasProveedor = Object.entries(informe.porProveedor)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([prov,monto])=>`<li><span>${escapeHtml(prov)}</span><span class="monto">$${monto.toFixed(2)}</span></li>`).join('');
+
+  cont.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="num">${informe.lista.length}</div><div class="lbl">Gastos registrados</div></div>
+      <div class="stat"><div class="num">$${informe.totalGeneral.toFixed(2)}</div><div class="lbl">Total del mes</div></div>
+      <div class="stat"><div class="num">${Object.keys(informe.porCategoria).length}</div><div class="lbl">Categorías</div></div>
+      <div class="stat"><div class="num">${Object.keys(informe.porProveedor).length}</div><div class="lbl">Proveedores</div></div>
+    </div>
+    <div class="resumen-grid">
+      <div class="resumen-box">
+        <h3>Por categoría</h3>
+        <ul>${filasCategoria}</ul>
+      </div>
+      <div class="resumen-box">
+        <h3>Por proveedor</h3>
+        <ul>${filasProveedor}</ul>
+      </div>
+    </div>
+  `;
+}
+
+function exportarInformeMensualPDF(){
+  const mes = document.getElementById('mesInforme').value || mesActualISO();
+  const informe = calcularInformeMensual(mes);
+  if(informe.lista.length === 0){
+    alert('No hay gastos registrados para ese mes.');
+    return;
+  }
+
+  const filasDetalle = informe.lista.map(r=>`
+    <tr>
+      <td>${escapeHtml(codigoRegistroGasto(r))}</td>
+      <td>${formatFecha(r.fecha)}</td>
+      <td>${escapeHtml(r.proveedor)}</td>
+      <td>${escapeHtml(r.categoria)}</td>
+      <td>${escapeHtml(r.concepto) || '—'}</td>
+      <td>${escapeHtml(r.metodoPago)}</td>
+      <td>${escapeHtml(r.estado)}</td>
+      <td style="text-align:right;">$${(Number(r.monto)||0).toFixed(2)}</td>
+    </tr>`).join('');
+
+  const filasCategoria = Object.entries(informe.porCategoria)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([cat,monto])=>`<tr><td>${escapeHtml(cat)}</td><td style="text-align:right;">$${monto.toFixed(2)}</td></tr>`).join('');
+
+  const ventana = window.open('', '_blank');
+  if(!ventana){
+    alert('El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para exportar el PDF.');
+    return;
+  }
+  ventana.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Informe de gastos ${mes}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:24px;color:#2b2530}h1{color:#5e2064;margin-bottom:4px}h2{color:#5e2064;font-size:14px;margin-top:22px}p{margin-top:0;color:#666}
+    table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}th,td{border:1px solid #ddd;padding:6px;vertical-align:top}th{background:#f3e8f5;color:#5e2064;text-align:left}
+    .resumen{margin-top:16px;font-weight:bold;text-align:right}@page{margin:12mm}
+  </style></head><body>
+  <h1>Shopping Center — Informe Mensual de Gastos de Operaciones</h1>
+  <p>Mes: ${mes}</p>
+  <h2>Resumen por categoría</h2>
+  <table><thead><tr><th>Categoría</th><th>Monto</th></tr></thead><tbody>${filasCategoria}</tbody></table>
+  <h2>Detalle de gastos</h2>
+  <table><thead><tr><th>N° Registro</th><th>Fecha</th><th>Proveedor</th><th>Categoría</th><th>Concepto</th><th>Método pago</th><th>Estado</th><th>Monto</th></tr></thead><tbody>${filasDetalle}</tbody></table>
+  <div class="resumen">Total general del mes: $${informe.totalGeneral.toFixed(2)}</div>
+  <script>window.onload=()=>{window.print();};<\/script></body></html>`);
+  ventana.document.close();
+}
+
+/* ---- Link de aprobación generado al guardar un gasto nuevo ---- */
+function construirLinkAprobacionGasto(r){
+  const base = window.location.href.split('?')[0];
+  return base + '?aprobar=' + encodeURIComponent(r.id);
+}
+
+function mensajeAprobacionGasto(r, link){
+  return `✅ Autorización de gasto ${r.codigo}\n` +
+    `Proveedor: ${r.proveedor}\n` +
+    `Categoría: ${r.categoria}\n` +
+    `Monto: $${r.monto.toFixed(2)}\n` +
+    `Registrado por: ${r.registradoPor}\n` +
+    `Detalle: ${r.concepto}\n` +
+    (r.cotizacionNombre ? `Cotización adjunta: ${r.cotizacionNombre} (se ve al abrir el link)\n` : '') +
+    `\nPara aprobar o rechazar, abre este link:\n${link}`;
+}
+
+function mostrarResultadoRegistroGasto(r){
+  const link = construirLinkAprobacionGasto(r);
+  const msg = mensajeAprobacionGasto(r, link);
+  const cont = document.getElementById('resultadoRegistroGasto');
+  cont.innerHTML = `
+    <div class="edit-banner active" style="background:#fdf0dc;border-color:#f0d98c;color:#a56a00;">
+      <span>⏳ Gasto ${escapeHtml(r.codigo)} guardado en estado Pendiente. Envía el link de aprobación al aprobador.</span>
+    </div>
+    <div class="field full" style="margin-bottom:10px;">
+      <label>Link de aprobación</label>
+      <input type="text" readonly value="${escapeHtml(link)}" onclick="this.select();" id="linkGasto_${r.id}">
+    </div>
+    <div class="actions-row">
+      <button type="button" class="btn-primary" onclick="copiarLinkGasto('${r.id}')">📋 Copiar link</button>
+      <button type="button" class="btn-secondary" id="btnWspGasto_${r.id}">📲 Enviar por WhatsApp</button>
+      <button type="button" class="btn-secondary" id="btnGmailGasto_${r.id}">✉️ Enviar por Gmail</button>
+    </div>
+  `;
+  document.getElementById('btnWspGasto_' + r.id).addEventListener('click', ()=>{
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  });
+  document.getElementById('btnGmailGasto_' + r.id).addEventListener('click', ()=>{
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent('Autorización de gasto ' + r.codigo) + '&body=' + encodeURIComponent(msg), '_blank');
+  });
+}
+
+function copiarLinkGasto(id){
+  const input = document.getElementById('linkGasto_' + id);
+  if(!input) return;
+  input.select();
+  input.setSelectionRange(0, 99999);
+  try{ document.execCommand('copy'); alert('Link copiado.'); }
+  catch(e){ alert('No se pudo copiar automáticamente. Selecciona y copia el texto manualmente.'); }
+}
+
+/* ---- Vista de aprobación (al abrir el link con ?aprobar=ID) ---- */
+function idAprobacionPendiente(){
+  return new URLSearchParams(window.location.search).get('aprobar');
+}
+
+function inicializarVistaAprobacion(){
+  const id = idAprobacionPendiente();
+  if(!id) return;
+
+  document.getElementById('contenidoNormal').style.display = 'none';
+  document.getElementById('vistaAprobacion').style.display = 'block';
+
+  const r = registrosGastos.find(x=>x.id===id);
+  if(r){
+    pintarDetalleAprobacionGasto(r);
+  } else {
+    document.getElementById('detalleAprobacionGasto').innerHTML =
+      '<p class="empty-msg">Buscando los datos del gasto...</p>';
+  }
+}
+
+/* Contador de reintentos rápidos mientras se espera el primer dato
+   del gasto cuando se abre el link de aprobación en un dispositivo
+   que todavía no tiene ese registro en su localStorage (p. ej. el
+   celular, si el gasto se registró desde otra computadora). */
+let intentosAprobacion = 0;
+
+function reintentarVistaAprobacionTrasSync(huboError){
+  const id = idAprobacionPendiente();
+  if(!id) return;
+  const r = registrosGastos.find(x=>x.id===id);
+  const cont = document.getElementById('detalleAprobacionGasto');
+  if(!cont) return;
+
+  if(r){
+    intentosAprobacion = 0;
+    pintarDetalleAprobacionGasto(r);
+    return;
+  }
+
+  intentosAprobacion++;
+  if(intentosAprobacion < 6){
+    // Reintenta rápido (cada 1.5s) en vez de esperar el ciclo normal de 10s,
+    // para que responda casi de inmediato sin importar el navegador.
+    setTimeout(cargarGastosDesdeSheet, 1500);
+  } else {
+    cont.innerHTML = `<p class="empty-msg">
+      No se pudo cargar este gasto (posible problema de conexión).<br><br>
+      <button type="button" class="btn-primary" onclick="intentosAprobacion=0;cargarGastosDesdeSheet();">🔄 Reintentar</button>
+    </p>`;
+  }
+}
+
+function pintarDetalleAprobacionGasto(r, estadoFinal){
+  const cont = document.getElementById('detalleAprobacionGasto');
+
+  if(estadoFinal){
+    const esAprobado = estadoFinal.estado === 'Aprobado';
+    const mensaje = `${esAprobado ? '✅ APROBADO' : '❌ RECHAZADO'}: El gasto ${r.codigo} ` +
+      `(${r.proveedor}, $${r.monto.toFixed(2)}) fue ${esAprobado ? 'aprobado' : 'rechazado'} por ${estadoFinal.respondidoPor}` +
+      `${estadoFinal.comentario ? ' — ' + estadoFinal.comentario : ''}.`;
+
+    cont.innerHTML = `
+      <div class="edit-banner active" style="background:${esAprobado ? '#e6f6ec' : '#fbe9e7'};border-color:${esAprobado ? '#bfe7cc' : '#f3c9c4'};color:${esAprobado ? '#1f8a4c' : '#c0392b'};">
+        <span>${esAprobado ? '✅ Gasto aprobado.' : '❌ Gasto rechazado.'} Puedes avisarle a quien lo registró.</span>
+      </div>
+      <div class="resumen-box" style="margin-bottom:16px;">
+        <ul>
+          <li><span>Código</span><span>${escapeHtml(r.codigo)}</span></li>
+          <li><span>Proveedor</span><span>${escapeHtml(r.proveedor)}</span></li>
+          <li><span>Categoría</span><span>${escapeHtml(r.categoria)}</span></li>
+          <li><span>Monto</span><span class="monto">$${r.monto.toFixed(2)}</span></li>
+          <li><span>Registrado por</span><span>${escapeHtml(r.registradoPor)}</span></li>
+          <li><span>Cotización</span><span>${r.cotizacionUrl ? '<a href="' + escapeHtml(r.cotizacionUrl) + '" target="_blank" rel="noopener">📎 Ver cotización</a>' : '— no adjunta'}</span></li>
+          <li><span>Respuesta</span><span>${esAprobado ? 'Aprobado' : 'Rechazado'} por ${escapeHtml(estadoFinal.respondidoPor)}</span></li>
+        </ul>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn-secondary" id="btnCompartirWspRespuestaGasto">📲 Compartir respuesta por WhatsApp</button>
+        <button type="button" class="btn-secondary" id="btnCompartirGmailRespuestaGasto">✉️ Compartir respuesta por Gmail</button>
+      </div>
+    `;
+    document.getElementById('btnCompartirWspRespuestaGasto').addEventListener('click', ()=>{
+      window.open('https://wa.me/?text=' + encodeURIComponent(mensaje), '_blank');
+    });
+    document.getElementById('btnCompartirGmailRespuestaGasto').addEventListener('click', ()=>{
+      window.open('https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent('Respuesta gasto ' + r.codigo) + '&body=' + encodeURIComponent(mensaje), '_blank');
+    });
+    return;
+  }
+
+  cont.innerHTML = `
+    <div class="resumen-box" style="margin-bottom:16px;">
+      <ul>
+        <li><span>Código</span><span>${escapeHtml(r.codigo)}</span></li>
+        <li><span>Fecha</span><span>${formatFecha(r.fecha)}</span></li>
+        <li><span>Proveedor</span><span>${escapeHtml(r.proveedor)}</span></li>
+        <li><span>Categoría</span><span>${escapeHtml(r.categoria)}</span></li>
+        <li><span>Método de pago</span><span>${escapeHtml(r.metodoPago)}</span></li>
+        <li><span>Monto</span><span class="monto">$${r.monto.toFixed(2)}</span></li>
+        <li><span>Registrado por</span><span>${escapeHtml(r.registradoPor)}</span></li>
+        <li><span>Detalle</span><span>${escapeHtml(r.concepto)}</span></li>
+        <li><span>Cotización</span><span>${
+          r.cotizacionUrl
+            ? '<a href="' + escapeHtml(r.cotizacionUrl) + '" target="_blank" rel="noopener">📎 Ver cotización</a>'
+            : (r.cotizacionEstado === 'Subiendo'
+                ? '⏳ Subiendo... <a href="#" onclick="cargarGastosDesdeSheet();return false;">actualizar</a>'
+                : '— no adjunta')
+        }</span></li>
+      </ul>
+    </div>
+    <form id="formRespuestaGasto">
+      <div class="grid">
+        <div class="field">
+          <label for="respondidoPorGasto">Respondido por</label>
+          <select id="respondidoPorGasto" required>
+            <option value="">Seleccione…</option>
+            <option>Ericka Villareal</option>
+            <option>Navid Salmanzadeh</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="comentarioRespuestaGasto">Comentario (opcional)</label>
+          <textarea id="comentarioRespuestaGasto" placeholder="Observación sobre la decisión..."></textarea>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button type="submit" class="btn-primary">✅ Aprobar</button>
+        <button type="button" class="btn-danger" id="btnRechazarGasto">❌ Rechazar</button>
+      </div>
+    </form>
+  `;
+
+  const form = document.getElementById('formRespuestaGasto');
+  const responder = (estado) => {
+    const respondidoPor = document.getElementById('respondidoPorGasto').value;
+    if(!respondidoPor){
+      alert('Selecciona quién responde.');
+      return;
+    }
+    const comentario = document.getElementById('comentarioRespuestaGasto').value.trim();
+    const fechaRespuesta = hoyISO();
+
+    const local = registrosGastos.find(x=>x.id===r.id);
+    if(local){
+      local.estado = estado;
+      local.respondidoPor = respondidoPor;
+      local.comentarioRespuesta = comentario;
+      local.fechaRespuesta = fechaRespuesta;
+      guardarLocalGastos();
+      renderTablaGastos();
+    }
+
+    actualizarEstadoGastoAlSheet({id: r.id, estado, respondidoPor, comentarioRespuesta: comentario, fechaRespuesta});
+    pintarDetalleAprobacionGasto(r, {estado, respondidoPor, comentario});
+  };
+
+  form.addEventListener('submit', (e)=>{ e.preventDefault(); responder('Aprobado'); });
+  document.getElementById('btnRechazarGasto').addEventListener('click', ()=> responder('Rechazado'));
+}
+
+/* ============ Sincronización de Gastos con su propio backend (Apps Script separado) ============ */
+function actualizarBadgeSyncGasto(estado){
+  const badge = document.getElementById('syncBadgeGasto');
+  if(!badge) return;
+  if(!APPS_SCRIPT_URL_GASTOS){
+    badge.className = 'sync-badge sync-pending';
+    badge.textContent = '○ Solo local (falta conectar el backend de Gastos)';
+    return;
+  }
+  if(estado === 'pending'){
+    badge.className = 'sync-badge sync-pending';
+    badge.textContent = '● Sincronizando...';
+  } else {
+    badge.className = 'sync-badge sync-ok';
+    badge.textContent = '● Sincronizado';
+  }
+}
+
+function enviarGastoAlSheet(registro, cotizacion){
+  if(!APPS_SCRIPT_URL_GASTOS){ actualizarBadgeSyncGasto(); return; }
+  actualizarBadgeSyncGasto('pending');
+  const payload = {accion:'guardarGasto', registro};
+  if(cotizacion && cotizacion.base64){
+    // El backend (Apps Script) debe subir esto a Drive y guardar el link
+    // resultante en la fila del gasto (columna cotizacionUrl), junto con
+    // cotizacionNombre y cotizacionTipo.
+    payload.cotizacionArchivo = {
+      base64: cotizacion.base64,
+      nombre: cotizacion.nombre,
+      tipo: cotizacion.tipo
+    };
+  }
+  fetch(APPS_SCRIPT_URL_GASTOS, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'text/plain'},
+    body: JSON.stringify(payload)
+  }).then(()=>actualizarBadgeSyncGasto('ok')).catch(()=>actualizarBadgeSyncGasto('ok'));
+}
+
+function eliminarGastoDelSheet(id){
+  if(!APPS_SCRIPT_URL_GASTOS) return;
+  fetch(APPS_SCRIPT_URL_GASTOS, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'text/plain'},
+    body: JSON.stringify({accion:'eliminarGasto', id})
+  }).catch(()=>{});
+}
+
+function actualizarEstadoGastoAlSheet(payload){
+  if(!APPS_SCRIPT_URL_GASTOS) return;
+  fetch(APPS_SCRIPT_URL_GASTOS, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type':'text/plain'},
+    body: JSON.stringify({accion:'actualizarEstadoGasto', ...payload})
+  }).catch(()=>{});
+}
+
+function esCodigoGasto(codigo){
+  return typeof codigo === 'string' && codigo.startsWith('GTO-');
+}
+
+function cargarGastosDesdeSheet(){
+  if(!APPS_SCRIPT_URL_GASTOS){ actualizarBadgeSyncGasto(); return; }
+  actualizarBadgeSyncGasto('pending');
+  // Cache-busting: evita que el navegador, una app embebida (WhatsApp/Gmail)
+  // o un proxy de la operadora móvil devuelvan una respuesta GET vieja
+  // guardada en caché, que es la causa más común de que la vista de
+  // aprobación se quede cargando para siempre en el celular.
+  const url = APPS_SCRIPT_URL_GASTOS + (APPS_SCRIPT_URL_GASTOS.includes('?') ? '&' : '?') + '_=' + Date.now();
+  fetch(url, { method:'GET', cache:'no-store' })
+    .then(res => res.json())
+    .then(json => {
+      if(json && json.success && Array.isArray(json.data)){
+        // Filtro de seguridad: mientras el backend (Apps Script) no separe
+        // "tipo" de verdad, puede devolver también registros de Bodega.
+        // Aquí se descarta todo lo que no sea un gasto real (código GTO-...),
+        // para que Gastos de Operaciones nunca muestre nada de Bodega.
+        registrosGastos = json.data
+          .filter(r => esCodigoGasto(r.codigo))
+          .map(r => ({
+            ...r,
+            monto: parseFloat(r.monto) || 0,
+            estado: r.estado || 'Pendiente'
+          }));
+        guardarLocalGastos();
+        renderTablaGastos();
+      }
+      actualizarBadgeSyncGasto('ok');
+      reintentarVistaAprobacionTrasSync();
+    })
+    .catch(() => {
+      actualizarBadgeSyncGasto('ok');
+      reintentarVistaAprobacionTrasSync(true);
+    });
+}
+
+// Inicial: cargar del Sheet (si hay backend conectado) y mostrar hoy
+cargarGastosDesdeSheet();
+verHoyGastos();
+actualizarBadgeSyncGasto();
+actualizarListaProveedoresGasto();
+actualizarListaCategoriasGasto();
+inicializarVistaAprobacion();
+
+// Re-sincroniza periódicamente con el backend para que un cambio de estado
+// (por ejemplo, una aprobación hecha desde otro dispositivo) se refleje acá
+// sin que haya que recargar la página a mano.
+setInterval(cargarGastosDesdeSheet, 10000);
+</script>
+
+</body>
+</html>
